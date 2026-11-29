@@ -1,0 +1,11 @@
+{
+  "name": "MangoPeel Stretch",
+  "author": "NeoSloth",
+  "api_version": 1,
+  "flags": [],
+  "publish": {
+    "tags": ["mangoapp","mangohud"],
+    "description": "An independently maintained MangoPeel fork for customizing Steam Deck performance overlay styles.",
+    "image": "https://raw.githubusercontent.com/alexanderclin/decky-mangopeel-stretch/main/assets/decky_loader_plugin_image.png"
+  }
+}
