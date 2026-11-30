@@ -1,7 +1,7 @@
 # MangoPeel Alphonso
 
-[![GitHub downloads](https://img.shields.io/github/downloads/alexanderclin/decky-mangopeel-stretch/total?color=green&logo=github)](https://github.com/alexanderclin/decky-mangopeel-stretch/releases)
-[![GitHub forks](https://img.shields.io/github/forks/alexanderclin/decky-mangopeel-stretch?color=green&logo=github)](https://github.com/alexanderclin/decky-mangopeel-stretch/forks)
+[![GitHub downloads](https://img.shields.io/github/downloads/alexanderclin/decky-mangopeel-alphonso/total?color=green&logo=github)](https://github.com/alexanderclin/decky-mangopeel-alphonso/releases)
+[![GitHub forks](https://img.shields.io/github/forks/alexanderclin/decky-mangopeel-alphonso?color=green&logo=github)](https://github.com/alexanderclin/decky-mangopeel-alphonso/forks)
 
 [简体中文](README_CN.md) | [English](README.md) | [日本語](README_JA.md)
 
@@ -20,14 +20,14 @@ This fork is independently maintained and is not endorsed by the original author
 
 ## Fork changes (alexanderclin)
 
-MangoPeel Alphonso is a fork of MangoPeel Neo, renamed so it can be told apart from NeoSloth's plugin in Decky Loader and in search. The code lives in this standalone repository, `decky-mangopeel-stretch` — not a GitHub fork, so DeckyHub's search can find it. It installs into the same plugin directory as MangoPeel Neo, so installing it replaces MangoPeel Neo and its settings carry over.
+MangoPeel Alphonso is a fork of MangoPeel Neo, renamed so it can be told apart from NeoSloth's plugin in Decky Loader and in search. The code lives in this standalone repository, `decky-mangopeel-alphonso` — not a GitHub fork, so DeckyHub's search can find it. It installs into the same plugin directory as MangoPeel Neo, so installing it replaces MangoPeel Neo and its settings carry over.
 
 - Added a `horizontal_stretch` setting (Layout group, shown when Horizontal is on): on by default, matching MangoHud's default of stretching the horizontal background to the full screen width. Turn it off to fit the background to the items (`horizontal_stretch=0`).
 
 ## Installation
 
 1. Install [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) and enable Developer Mode in its settings.
-2. Open the [latest MangoPeel Alphonso release](https://github.com/alexanderclin/decky-mangopeel-stretch/releases/latest) and download `MangoPeel-Alphonso.zip` from the release assets. Do not download the automatically generated source code archives.
+2. Open the [latest MangoPeel Alphonso release](https://github.com/alexanderclin/decky-mangopeel-alphonso/releases/latest) and download `MangoPeel-Alphonso.zip` from the release assets. Do not download the automatically generated source code archives.
 3. Open the Developer section in Decky Loader and choose the option to install a plugin from a ZIP file.
 4. Select the downloaded `MangoPeel-Alphonso.zip` file and complete the installation.
 
@@ -62,7 +62,7 @@ The project does not currently pin specific Node.js or pnpm versions.
 ### Build from source
 
 ```sh
-git clone https://github.com/alexanderclin/decky-mangopeel-stretch.git
+git clone https://github.com/alexanderclin/decky-mangopeel-alphonso.git
 cd MangoPeel
 pnpm install
 pnpm run build
@@ -114,4 +114,4 @@ The workflow performs these steps:
 For regular branch pushes and manual runs, the packages are available from the workflow run's **Artifacts** section. When a version tag is pushed, the `publish` job also creates a GitHub Release with automatically generated release notes and attaches both packages. Tags containing `pre` or `.rc` are published as prereleases.
 
 ## issues
-   If you encounter any problems, please submit them through [issues](https://github.com/alexanderclin/decky-mangopeel-stretch/issues).
+   If you encounter any problems, please submit them through [issues](https://github.com/alexanderclin/decky-mangopeel-alphonso/issues).
