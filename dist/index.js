@@ -13431,7 +13431,7 @@ class LocalizationManager {
 }
 LocalizationManager.language = "en";
 
-const manifest = {"name":"MangoPeel Stretch","author":"NeoSloth","api_version":1,"flags":[],"publish":{"tags":["mangoapp","mangohud"],"description":"An independently maintained MangoPeel fork for customizing Steam Deck performance overlay styles.","image":"https://raw.githubusercontent.com/alexanderclin/decky-mangopeel-stretch/main/assets/decky_loader_plugin_image.png"}};
+const manifest = {"name":"MangoPeel Alphonso","author":"NeoSloth","api_version":1,"flags":[],"publish":{"tags":["mangoapp","mangohud"],"description":"An independently maintained MangoPeel fork for customizing Steam Deck performance overlay styles.","image":"https://raw.githubusercontent.com/alexanderclin/decky-mangopeel-stretch/main/assets/decky_loader_plugin_image.png"}};
 const API_VERSION = 2;
 const internalAPIConnection = window.__DECKY_SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED_deckyLoaderAPIInit;
 if (!internalAPIConnection) {

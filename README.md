@@ -1,4 +1,4 @@
-# MangoPeel Stretch
+# MangoPeel Alphonso
 
 [![GitHub downloads](https://img.shields.io/github/downloads/alexanderclin/decky-mangopeel-stretch/total?color=green&logo=github)](https://github.com/alexanderclin/decky-mangopeel-stretch/releases)
 [![GitHub forks](https://img.shields.io/github/forks/alexanderclin/decky-mangopeel-stretch?color=green&logo=github)](https://github.com/alexanderclin/decky-mangopeel-stretch/forks)
@@ -20,16 +20,16 @@ This fork is independently maintained and is not endorsed by the original author
 
 ## Fork changes (alexanderclin)
 
-MangoPeel Stretch is a fork of MangoPeel Neo, renamed so it can be told apart from NeoSloth's plugin in Decky Loader and in search. The code lives in this standalone repository, `decky-mangopeel-stretch` — not a GitHub fork, so DeckyHub's search can find it. It installs into the same plugin directory as MangoPeel Neo, so installing it replaces MangoPeel Neo and its settings carry over.
+MangoPeel Alphonso is a fork of MangoPeel Neo, renamed so it can be told apart from NeoSloth's plugin in Decky Loader and in search. The code lives in this standalone repository, `decky-mangopeel-stretch` — not a GitHub fork, so DeckyHub's search can find it. It installs into the same plugin directory as MangoPeel Neo, so installing it replaces MangoPeel Neo and its settings carry over.
 
 - Added a `horizontal_stretch` setting (Layout group, shown when Horizontal is on): on by default, matching MangoHud's default of stretching the horizontal background to the full screen width. Turn it off to fit the background to the items (`horizontal_stretch=0`).
 
 ## Installation
 
 1. Install [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) and enable Developer Mode in its settings.
-2. Open the [latest MangoPeel Stretch release](https://github.com/alexanderclin/decky-mangopeel-stretch/releases/latest) and download `MangoPeel-Stretch.zip` from the release assets. Do not download the automatically generated source code archives.
+2. Open the [latest MangoPeel Alphonso release](https://github.com/alexanderclin/decky-mangopeel-stretch/releases/latest) and download `MangoPeel-Alphonso.zip` from the release assets. Do not download the automatically generated source code archives.
 3. Open the Developer section in Decky Loader and choose the option to install a plugin from a ZIP file.
-4. Select the downloaded `MangoPeel-Stretch.zip` file and complete the installation.
+4. Select the downloaded `MangoPeel-Alphonso.zip` file and complete the installation.
 
 > [!IMPORTANT]
 > Disable the original MangoPeel before enabling MangoPeel Neo. Both plugins modify the same MangoApp configuration file and should not be enabled at the same time. On its first startup, MangoPeel Neo copies compatible settings from the legacy MangoPeel settings directory only when the Neo settings are empty. The original settings are not deleted or modified.
@@ -84,7 +84,7 @@ To create installable packages locally, run:
 npm run package
 ```
 
-This command rebuilds the frontend and creates `MangoPeel-Stretch.zip` and `MangoPeel-Stretch.tar.gz` in the repository root. Running `bash build.sh` directly produces the same result.
+This command rebuilds the frontend and creates `MangoPeel-Alphonso.zip` and `MangoPeel-Alphonso.tar.gz` in the repository root. Running `bash build.sh` directly produces the same result.
 
 The repository also includes Decky CLI helper scripts and VS Code tasks under `.vscode/`. The Decky CLI can build an installable plugin package with:
 
@@ -108,7 +108,7 @@ The workflow performs these steps:
 2. Installs pnpm and the project dependencies.
 3. Updates `@decky/ui` and `@decky/api` to their latest versions.
 4. Runs `npm run package` to build the frontend and package the plugin.
-5. Verifies the contents of `MangoPeel-Stretch.zip` and `MangoPeel-Stretch.tar.gz`.
+5. Verifies the contents of `MangoPeel-Alphonso.zip` and `MangoPeel-Alphonso.tar.gz`.
 6. Uploads both packages as a GitHub Actions artifact named `MangoPeel-Neo`.
 
 For regular branch pushes and manual runs, the packages are available from the workflow run's **Artifacts** section. When a version tag is pushed, the `publish` job also creates a GitHub Release with automatically generated release notes and attaches both packages. Tags containing `pre` or `.rc` are published as prereleases.

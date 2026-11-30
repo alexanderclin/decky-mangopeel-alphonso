@@ -3,7 +3,7 @@
 set -euo pipefail
 
 readonly PLUGIN_DIRECTORY="mangopeel_neo"
-readonly ARTIFACT_NAME="MangoPeel-Stretch"
+readonly ARTIFACT_NAME="MangoPeel-Alphonso"
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly STAGING_ROOT="$(mktemp -d)"
 readonly PACKAGE_DIR="${STAGING_ROOT}/${PLUGIN_DIRECTORY}"
