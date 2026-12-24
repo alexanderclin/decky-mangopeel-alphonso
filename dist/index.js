@@ -4405,6 +4405,8 @@ var it$1 = /*#__PURE__*/Object.freeze({
   default: it
 });
 
+var INITIALIZING$1 = "設定を読み込んでいます…";
+var INITIALIZATION_FAILED$1 = "MangoPeel Neoの設定を読み込めませんでした。";
 var MANGOINDEX_LABEL$d = "パフォーマンスオーバーレイレベル";
 var MANGOINDEX_LABEL_CLOSE$d = "オフ";
 var RESET_PARAM_DEFAULT$d = "設定をリセット";
@@ -4611,6 +4613,8 @@ var POSITION_BOTTOM_LEFT$d = "左下";
 var POSITION_BOTTOM_CENTER$d = "下中央";
 var POSITION_BOTTOM_RIGHT$d = "右下";
 var ja = {
+	INITIALIZING: INITIALIZING$1,
+	INITIALIZATION_FAILED: INITIALIZATION_FAILED$1,
 	MANGOINDEX_LABEL: MANGOINDEX_LABEL$d,
 	MANGOINDEX_LABEL_CLOSE: MANGOINDEX_LABEL_CLOSE$d,
 	RESET_PARAM_DEFAULT: RESET_PARAM_DEFAULT$d,
@@ -4942,6 +4946,8 @@ var ja$1 = /*#__PURE__*/Object.freeze({
   HORIZONTAL_LABEL: HORIZONTAL_LABEL$d,
   HUD_NO_MARGIN_DESCRIPTION: HUD_NO_MARGIN_DESCRIPTION$d,
   HUD_NO_MARGIN_LABEL: HUD_NO_MARGIN_LABEL$d,
+  INITIALIZATION_FAILED: INITIALIZATION_FAILED$1,
+  INITIALIZING: INITIALIZING$1,
   IO_COLOR_DESCRIPTION: IO_COLOR_DESCRIPTION$d,
   IO_COLOR_LABEL: IO_COLOR_LABEL$d,
   IO_READ_DESCRIPTION: IO_READ_DESCRIPTION$d,
@@ -12432,6 +12438,8 @@ var zhTw$1 = /*#__PURE__*/Object.freeze({
   default: zhTw
 });
 
+var INITIALIZING = "Loading settings…";
+var INITIALIZATION_FAILED = "MangoPeel Neo could not load its settings.";
 var MANGOINDEX_LABEL = "Performance Overlay Level";
 var MANGOINDEX_LABEL_CLOSE = "OFF";
 var RESET_PARAM_DEFAULT = "Reset configurations";
@@ -12640,6 +12648,8 @@ var POSITION_BOTTOM_LEFT = "Bottom Left";
 var POSITION_BOTTOM_CENTER = "Bottom Center";
 var POSITION_BOTTOM_RIGHT = "Bottom Right";
 var en = {
+	INITIALIZING: INITIALIZING,
+	INITIALIZATION_FAILED: INITIALIZATION_FAILED,
 	MANGOINDEX_LABEL: MANGOINDEX_LABEL,
 	MANGOINDEX_LABEL_CLOSE: MANGOINDEX_LABEL_CLOSE,
 	RESET_PARAM_DEFAULT: RESET_PARAM_DEFAULT,
@@ -12975,6 +12985,8 @@ var en$1 = /*#__PURE__*/Object.freeze({
   HORIZONTAL_STRETCH_LABEL: HORIZONTAL_STRETCH_LABEL,
   HUD_NO_MARGIN_DESCRIPTION: HUD_NO_MARGIN_DESCRIPTION,
   HUD_NO_MARGIN_LABEL: HUD_NO_MARGIN_LABEL,
+  INITIALIZATION_FAILED: INITIALIZATION_FAILED,
+  INITIALIZING: INITIALIZING,
   IO_COLOR_DESCRIPTION: IO_COLOR_DESCRIPTION,
   IO_COLOR_LABEL: IO_COLOR_LABEL,
   IO_READ_DESCRIPTION: IO_READ_DESCRIPTION,
@@ -13208,8 +13220,13 @@ const localizeMap = {
     //    credit: []
     //  },
 };
+/// 画面に表示する翻訳文の識別子。
 var localizeStrEnum;
 (function (localizeStrEnum) {
+    /// 初期化中の案内。
+    localizeStrEnum["INITIALIZING"] = "INITIALIZING";
+    /// 初期化に失敗したときの案内。
+    localizeStrEnum["INITIALIZATION_FAILED"] = "INITIALIZATION_FAILED";
     localizeStrEnum["MANGOINDEX_LABEL"] = "MANGOINDEX_LABEL";
     localizeStrEnum["MANGOINDEX_LABEL_CLOSE"] = "MANGOINDEX_LABEL_CLOSE";
     localizeStrEnum["RESET_ALL_PARAM_DEFAULT"] = "RESET_ALL_PARAM_DEFAULT";
@@ -13419,7 +13436,7 @@ var localizeStrEnum;
 
 class LocalizationManager {
     static async init() {
-        this.language = window.LocalizationManager.m_rgLocalesToUse[0];
+        this.language = (window.LocalizationManager?.m_rgLocalesToUse?.[0] ?? "en");
         console.debug(`this.language=${this.language}`);
     }
     static getString(defaultString) {
@@ -18072,32 +18089,63 @@ class Config {
     }
 }
 
-class prefStore {
-    //private static disableCallBack: number;
-    static async init() {
-        try {
-            var perfStoreClass;
-            var count = 0;
-            while (!this.perfStore) {
-                perfStoreClass = DFL.findModuleChild((m) => {
-                    if (typeof m !== "object")
-                        return undefined;
-                    for (let prop in m) {
-                        if (m[prop]?.prototype?.SetFPSLimit)
-                            return m[prop];
-                    }
-                });
-                this.perfStore = perfStoreClass?.Get();
-                await DFL.sleep(100);
-                count++;
-                if (count >= 10) {
-                    console.error("获取perfStore失败");
+/// オーバーレイを操作できるストアの実体か判定する。
+function isPerformanceStore(value) {
+    return typeof value === "object" && value !== null
+        && typeof value.SetPerfOverlayLevel === "function";
+}
+/// オーバーレイに使われるクラスか判定する。
+function isPerformanceStoreClass(value) {
+    if (typeof value !== "function") {
+        return false;
+    }
+    const candidate = value;
+    return typeof candidate.Get === "function"
+        && (typeof candidate.prototype?.SetPerfOverlayLevel === "function"
+            || typeof candidate.prototype?.SetFPSLimit === "function");
+}
+/// 新しいDeckyではモジュール内の変数も検索できる。
+const findScopedVariable = DFL.findVar;
+/// 現時点で利用できるインスタンスに絞ってSteamのストアを検索する。
+function findPerformanceStore(find) {
+    let store;
+    try {
+        find((value) => {
+            try {
+                const candidate = isPerformanceStoreClass(value) ? value.Get() : value;
+                if (isPerformanceStore(candidate)) {
+                    store = candidate;
+                    return true;
                 }
             }
+            catch {
+                // 初期化されていない候補があれば探索を続ける。
+            }
+            return false;
+        });
+    }
+    catch (error) {
+        console.debug("[MangoPeel Neo] Steamのパフォーマンス設定の探索に失敗しました", error);
+    }
+    return store;
+}
+/// オーバーレイのレベル変更と監視を管理する。
+class prefStore {
+    /// 短時間だけSteamの設定を探索し、見つからなければバックエンドに切り替える。
+    static async init() {
+        this.perfStore = undefined;
+        const maxAttempts = 10;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const scopedStore = findScopedVariable && findPerformanceStore(findScopedVariable);
+            this.perfStore = scopedStore ?? findPerformanceStore(DFL.findModuleExport);
+            if (this.perfStore) {
+                return;
+            }
+            if (attempt < maxAttempts - 1) {
+                await DFL.sleep(100);
+            }
         }
-        catch (e) {
-            console.error(e);
-        }
+        console.warn("[MangoPeel Neo] バックエンドからオーバーレイのレベルを取得します");
     }
     static getPerfStore() {
         return this.perfStore;
@@ -18157,52 +18205,20 @@ class prefStore {
         }
         return true;
     }
+    /// Steamが設定を受け付けるまでレベルの変更を再試行する。
     static async trySetSteamIndex(index, tryCount) {
-        var result = false;
-        var count = 0;
-        while (!result && count < tryCount) {
-            count++;
-            if (!this.perfStore || !this.perfStore?.SetPerfOverlayLevel) {
-                result = false;
-                DFL.sleep(100);
-                continue;
+        if (!this.perfStore || !Number.isInteger(index) || index < 0 || index > 4) {
+            return false;
+        }
+        for (let attempt = 0; attempt < tryCount; attempt++) {
+            if (this.setSteamIndex(index)) {
+                return true;
             }
-            var target = 0;
-            switch (index) {
-                case (0):
-                    target = 0;
-                    break;
-                case (1):
-                    target = 4;
-                    break;
-                case (2):
-                    target = 1;
-                    break;
-                case (3):
-                    target = 2;
-                    break;
-                case (4):
-                    target = 3;
-                    break;
-                default:
-                    return false;
-            }
-            //this.disableCallBack++;
-            //setTimeout(()=>{
-            //    this.disableCallBack--;
-            //},1000)
-            try {
-                this.perfStore?.SetPerfOverlayLevel(target);
-                result = true;
-                break;
-            }
-            catch {
-                result = false;
-                DFL.sleep(100);
-                continue;
+            if (attempt < tryCount - 1) {
+                await DFL.sleep(100);
             }
         }
-        return result;
+        return false;
     }
     // 注册监听函数
     static registerOverlayLevelListener(callback) {
@@ -18282,8 +18298,10 @@ class RunningApps {
             this.intervalId = setInterval(() => this.pollActive(), 100);
     }
     static unregister() {
-        if (this.intervalId != undefined)
+        if (this.intervalId != undefined) {
             clearInterval(this.intervalId);
+            this.intervalId = undefined;
+        }
         this.listeners.splice(0, this.listeners.length);
     }
     static listenActiveChange(fn) {
@@ -18293,10 +18311,10 @@ class RunningApps {
         };
     }
     static active() {
-        return DFL.Router.MainRunningApp?.appid || DEFAULT_APP;
+        return DFL.Router?.MainRunningApp?.appid || DEFAULT_APP;
     }
     static active_appInfo() {
-        return DFL.Router.MainRunningApp || null;
+        return DFL.Router?.MainRunningApp || null;
     }
 }
 RunningApps.listeners = [];
@@ -19047,26 +19065,43 @@ Settings = Settings_1 = __decorate([
     P()
 ], Settings);
 
+/// プラグインの初期化と終了を管理する。
 class PluginManager {
+    /// 初期化を開始し、画面が設定を参照できる状態になったかを返す。
+    static register() {
+        const initialization = this.lifecycle.then(async () => {
+            await LocalizationManager.init();
+            await Config.init();
+            await prefStore.init();
+            await Backend.init();
+            await Settings.init();
+            Backend.reloadConfig();
+            Backend.applyConfigs(Settings.toMangoConfigs());
+            return true;
+        }).catch(async (error) => {
+            console.error("[MangoPeel Neo] 初期化に失敗しました", error);
+            await Settings.unregister();
+            return false;
+        });
+        this.lifecycle = initialization.then(() => { });
+        return initialization;
+    }
+    /// 初期化の終了を待って監視を解除する。
+    static unregister() {
+        this.lifecycle = this.lifecycle.then(() => Settings.unregister());
+    }
 }
-PluginManager.register = async () => {
-    await Config.init();
-    await prefStore.init();
-    await Backend.init();
-    await Settings.init();
-    await LocalizationManager.init();
-    Backend.reloadConfig();
-    Backend.applyConfigs(Settings.toMangoConfigs());
-};
-PluginManager.unregister = () => {
-    Settings.unregister();
-};
+/// Deckyがプラグインを再読み込みしても初期化と終了が重ならないようにする。
+PluginManager.lifecycle = Promise.resolve();
 
 const MangoIndex = () => {
     const [index, setIndex] = SP_REACT.useState(Settings.getSettingsIndex());
     const [disabledSlider, setDisableSlider] = SP_REACT.useState(prefStore.getSteamIndex() == -1);
     const [override, setOverWrite] = SP_REACT.useState(Settings.perAppOverWrite());
     const [overrideable, setOverWriteable] = SP_REACT.useState(RunningApps.active() != DEFAULT_APP);
+    const appLabel = override && overrideable
+        ? RunningApps.active_appInfo()?.display_name
+        : LocalizationManager.getString(localizeStrEnum.DEFAULT);
     //刷新界面
     const updateEvent = (index) => {
         setIndex(index);
@@ -19110,11 +19145,11 @@ const MangoIndex = () => {
                                 ".jpg?c=" +
                                 RunningApps.active_appInfo()?.local_cache_version, width: 20, height: 20, style: { paddingRight: "5px", display: override && overrideable ? "block" : "none" } }),
                     window.SP_REACT.createElement("div", { style: { lineHeight: "20px", whiteSpace: "pre" } }, LocalizationManager.getString(localizeStrEnum.USING) + (override && overrideable ? "『" : "")),
-                    window.SP_REACT.createElement(DFL.Marquee, { play: true, fadeLength: 10, delay: 1, style: {
+                    DFL.Marquee ? (window.SP_REACT.createElement(DFL.Marquee, { play: true, fadeLength: 10, delay: 1, style: {
                             maxWidth: "100px",
                             lineHeight: "20px",
                             whiteSpace: "pre",
-                        } }, (override && overrideable ? `${RunningApps.active_appInfo()?.display_name}` : `${LocalizationManager.getString(localizeStrEnum.DEFAULT)}`)),
+                        }, children: appLabel })) : (window.SP_REACT.createElement("span", { style: { maxWidth: "100px", lineHeight: "20px", whiteSpace: "pre", overflow: "hidden", textOverflow: "ellipsis" } }, appLabel)),
                     window.SP_REACT.createElement("div", { style: { lineHeight: "20px", whiteSpace: "pre", } }, (override && overrideable ? "』" : "") + LocalizationManager.getString(localizeStrEnum.MANGOLEVEL))), checked: override && overrideable, disabled: !overrideable, onChange: (override) => {
                     setOverWrite(override);
                     Settings.setPerAppOverWrite(override);
@@ -21581,11 +21616,30 @@ const Content = ({}) => {
                     updateCurrentTabRoute(tabID);
                 }, tabs: props, autoFocusContents: true })))));
 };
+/// プラグインの初期化が終わってから設定画面を表示する。
+const PluginContent = ({ initialization }) => {
+    const [ready, setReady] = SP_REACT.useState(undefined);
+    SP_REACT.useEffect(() => {
+        let mounted = true;
+        void initialization.then((initialized) => {
+            if (mounted) {
+                setReady(initialized);
+            }
+        });
+        return () => { mounted = false; };
+    }, [initialization]);
+    if (ready === true) {
+        return window.SP_REACT.createElement(Content, null);
+    }
+    return (window.SP_REACT.createElement("div", { role: ready === false ? "alert" : "status" }, LocalizationManager.getString(ready === false
+        ? localizeStrEnum.INITIALIZATION_FAILED
+        : localizeStrEnum.INITIALIZING)));
+};
 var index = DFL.definePlugin(() => {
-    PluginManager.register();
+    const initialization = PluginManager.register();
     return {
         title: window.SP_REACT.createElement("div", { className: DFL.staticClasses.Title }, "MangoPeel Neo"),
-        content: window.SP_REACT.createElement(Content, null),
+        content: window.SP_REACT.createElement(PluginContent, { initialization: initialization }),
         icon: window.SP_REACT.createElement(FaBorderStyle, null),
         onDismount() {
             PluginManager.unregister();
